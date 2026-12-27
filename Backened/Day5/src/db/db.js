@@ -1,25 +1,24 @@
-
-const dns = require('dns');
-
-// Force Node.js to use Google DNS for all lookups in this process
-dns.setServers(['8.8.8.8', '8.8.4.4']);
-
 const mongoose = require('mongoose');
+const { existsSync } = require('node:fs');
+const { join } = require('node:path');
 
-//server Database se kaise connect hoga ye ham db.js 
-// file mai likhenge
+function connectToDB() {
+    const envFile = join(__dirname, '../../.env');
+    if (!process.env.MONGOOSE_URL && existsSync(envFile)) {
+        process.loadEnvFile(envFile);
+    }
 
-function connectToDB(){
-    // Replace your current mongoose.connect line with this style:
-    mongoose.connect("mongodb+srv://saturugojo043_db_user:PY3bgXT9NFKT9SLg@cluster0.cwpea1s.mongodb.net/cohort")
-    .then(()=>{
-        console.log("connected to DB")
-    })
-    .catch((err)=>{
-        console.log(err);
-    })
+    const url = process.env.MONGOOSE_URL?.trim();
+    if (!url) {
+        throw new Error('Set MONGOOSE_URL in your environment or local .env file.');
+    }
 
+    return mongoose.connect(url)
+        .then(() => console.log('Database connected'))
+        .catch(() => {
+            console.error('Database connection failed. Check MONGOOSE_URL and database access.');
+            process.exit(1);
+        });
 }
-
 
 module.exports = connectToDB;

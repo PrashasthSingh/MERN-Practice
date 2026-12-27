@@ -1,0 +1,10 @@
+# Local configuration and credentials at any exercise depth
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Installed packages and local logs
+node_modules/
+*.log
